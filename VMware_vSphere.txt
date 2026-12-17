@@ -1,0 +1,397 @@
+VMware vSphere
+
+###################################################
+제 01장 IT 기초 기술 & VM 기술
+###################################################
+
+서버 가상화 : VM을 생성하고 관리하는 기능
+서버 가상화 종류:
+	- Type 1 : HyperVisor VM | 서버 가상화 (VMware ESXi server)
+	- Type 2 : Hosted VM 	 | PC 가상화	 (VMware Workstation)
+
+HyperVisor 종류
+	- Vmware vSphere
+	- Windows Hyper-V
+	- RedHat KVM
+	- Citrix Xen Server
+	- ...
+	
+[실습] VM 생성 및 OS 설치 - Linux VM 
+[실습] VM 생성 및 OS 설치 - Windows VM
+[실습] 공유폴더 생성 - HostOS <-공유-> VM
+[실습] VM Clone
+[실습] VM export/import
+[실습] VM snapshot
+
+###################################################
+제 02장 VMware vSphere
+###################################################
+
+VMware vSphere : 서버 가상화 제품
+	=> ESXi Host + vCenter (vCenter Server management platform) + ....
+	
+SDDC = SDN + SDS + ... == VCP
+	=> Compute => VMware vSphere
+	=> Network => VMware NSX
+	=> Storage => VMware vSAN
+	=> 모니터링/관리 => Cloud Automation, Cloud Operations, Cloud Business, ....
+
+
+###################################################
+제 03장  VMware vSphere 가상화 기초 지식
+###################################################
+
+* 서버 가상화 핵심 기술
+	- CPU 가상화 -> 공유해서 사용
+	- MEM 가상화 -> 예약 걸어서 사용
+	- 스토리지 가상화
+	- 네트워크 가상화
+	
+* CPU 가상화 핵심 기술
+	- CPU 공유하여 사용
+	
+* MEM 가상화 핵심 기술
+	- 투명한 페이지 공유 기술
+	- 메모리 벌루닝 기술
+	- 메모리 압축
+	- VMKernel Swap
+	
+	
+* 스토리지 가상화 핵심 기술
+	- 스토리지 종류(서비스 방식에 따라서 나뉨)
+		- File, Block, Object
+	- 지원 전송 방식
+		- FC-SAN(FC)
+		- IP-SAN(iSCSI)
+		- FCoE
+		- NFS
+	- RAID 기술
+		- R1+0, R5, R6
+		
+* 네트워크 가상화 핵심 기술
+	- vSwitch
+		- VMKernel 포트 그룹
+			VMKernel 포트 - 특이 케이스의 통신을 위한 포트로 사용
+				* 통신에 필요한 IP 주소 및 MAC 주소는 VM머신이 가지고 있다.
+				  물리 NIC는 케이블 연결과 같은 개념이라고 생각하면 이해가 편할것이다.
+				  (물리 NIC(pNIC) == 연결 케이블)
+		- VM 포트 그룹
+
+가상 스위치는 Path-Through의 역할을 수행한다.
+	* 가상 스위치의 배치
+	* NIC 티밍의 설정 가능
+	* VLAN 설정 가능
+	
+물리 NIC 
+	* vSphere 가상화 환경에서 물리 NIC는 어떤 역할도 수행하지 않는다. 
+
+
+###################################################
+제 04장 VMware vSphere 설치
+###################################################
+
+	작업 절차 : 
+	(1) VMware ESXi 서버 설치
+	(2) VMware vCenter 설치
+	(3) 공유 스토리지 
+	(4) 클러스터 구성
+	
+(1) VMware ESXi 서버 설치
+	* VM 생성 (esxi00, esxi01, esxi02)
+	* ESXi 서버 설치
+	* 네트워크 설정
+
+(2) VMware vCenter 설치
+	* 알집 (필요하면 설치 : altools.co.kr)
+		- ISO 이미지 파일 드래그하여 알집(ALzip)에 넣기
+		- [보기] 탭 > 마운트
+		* CD 안의 vcsa-ui-installer\win32\installer.exe 실행
+		* 가이드에 맞게 설치
+		* 설치 완료 후 vCenter에 접속 확인 : https://192.168.10.100
+		
+		* vCenter 서버에서 ESXi 호스트 추가
+			- 192.168.10.10 -> vCenter
+			- 192.168.10.10 --+--> Cluster 
+			- 192.168.10.10 --+> 
+
+(3) 공유 스토리지 
+
+	(ㄱ) NAS4Free 설치
+		* CD 장착하고 NAS4Free 설치
+		* 네트워크 설정
+			* IP : 192.168.10.50/24
+			* GW : 192.168.10.2
+			* DNS : 192.168.10.2
+	
+	(ㄴ) iSCSI 볼륨 생성
+		* ZFS 스토리지 볼륨 생성
+			* 디스크 추가 : 디스크 > 관리 > HDD관리 > [+] 
+			* sharedev(da6(100G)) : 디스크 > ZFS > 풀 > 가상장치 > [+]	| pv
+			* sharepool(sharedev) : 디스크 > ZFS > 풀 > 관리 > [+]	| vg
+			* disk1(50GB)		  : 디스크 > ZFS > 볼륨 > 볼륨 > [+]	| lv
+		* iSCSI Target 구성
+			* 서비스 > iSCSI 타겟 > 초기자
+			* 서비스 > iSCSI 타겟 > 포털
+			* 서비스 > iSCSI 타겟 > 타겟
+			* 서비스 > iSCSI 타겟 > 설정 > 저장 및 재시작
+
+(4) 클러스터 구성
+	(ㄱ) 호스트 스토리지 인식
+	(esxi01) ESXi 호스트 클라이언트 
+		* 스토리지 > 어댑터 > 소프트웨어 iSCSI
+		  스토리지 > 디바이스 > 다시 검색
+		 
+	(esxi02) ESXi 호스트 클라이언트 
+		* 스토리지 > 어댑터 > 소프트웨어 iSCSI
+		  스토리지 > 디바이스 > 다시 검색
+
+	(ㄴ) ESXi 클러스터 구성
+		* BasicCluster
+			- 192.168.10.20 ESXi Host
+			- 192.168.10.30 ESXi Host
+			
+###################################################
+제 05장 VMware vSphere 기본 관리
+###################################################
+
+접속방법
+* client -- 접속 --> ESXi 호스트
+	- VMware Host Client
+	- SSH 접속
+* client -- 접속 --> vCenter
+	- vSphere Client
+	- SSH 접속
+
+[실습]
+[실습]
+[실습]
+[실습]
+[실습]
+[실습]
+[실습]
+[실습] 암호 복잡도 정책 변경
+
+###################################################
+제 06장 VMware Datastore 관리
+###################################################
+
+용어 : 
+* 데이터스토어(Database)? 데이터 저장소
+* VMFS? VM File System(클러스터 파일시스템)
+
+[실습] 새로운 데이터스토어 생성
+[실습] 데이터스토어 마운트/해제
+[실습] 데이터스토어 파일/폴더 올리기/삭제
+[실습] 데이터스토어 용량 증가
+[실습] 데이터스토어 삭제
+	* 새 데이터스토어 생성
+		* ZFS 스토리지 볼륨 생성
+			* 디스크 추가 : 디스크 > 관리 > HDD관리 > [+] 
+			* testdev(da1,da2,da3) : 디스크 > ZFS > 풀 > 가상장치 > [+]	| pv
+			* testpool(testdev) : 디스크 > ZFS > 풀 > 관리 > [+]			| vg
+			* vol1	 		    : 디스크 > ZFS > 볼륨 > 볼륨 > [+]			| lv
+		* iSCSI Target 구성
+			* 서비스 > iSCSI 타겟 > 초기자
+			* 서비스 > iSCSI 타겟 > 포털
+			* 서비스 > iSCSI 타겟 > 타겟
+			* 서비스 > iSCSI 타겟 > 설정	
+			
+	* 데이터스토어 삭제
+
+
+###################################################
+제 07장 VMware Network 관리
+###################################################
+
+가상 스위치(vSwitch)
+* Standard vSwitch(표준 가상 스위치)
+* Distributed vSwitch(분산 가상 스위치)
+
+포트 그룹(Port Group)
+* VMKernel 포트 그룹? 특이한 통신(vMotion, DRS, FA, FT .....)
+* VM 포트 그룹(VM 연결)
+
+[실습] ESXi 호스트에 NIC 추가
+[실습] Stand vSwitch 구성
+[실습] 티밍 구성(A-S, A-A)
+
+
+###################################################
+제 08장 VMware VM 관리
+###################################################
+
+용어
+* VM(Virtual Machine)? 가상 시스템(가상 머신)
+* VM Template? 가상 시스템 템플릿 (Gold 이미지)
+
+1. 기본 VM 관리
+	[실습] VM 생성
+		* Linux-VM01 => Centos Stream 10
+		* Linux-VM02 => Ubuntu 20.04 LTSs
+		
+	[실습] VM 삭제 - 인벤토리에서 삭제하기
+		* VM workstation에서 목록에서 지우기
+		* Linux-VM02 인벤토리에서 삭제하기
+
+	[실습] VM 등록
+		* Linux-VM02(*.vmx) VM 등록
+		
+	[실습] VM 삭제 - 데이터스토어 삭제하기
+		* VM 머신 우클릭 delete from disk로 데이터도 삭제
+		
+	[실습] VM에 OS 설치 및 설정 - CentOS Stream 10
+	[실습] VM에 OS 설치 및 설정 - Ubuntu 20.04 LTS
+	[실습] ovftool.exe
+		* PATH 변수 등록
+		* cmd > ovftool <source:.vmx|.ovf|.ova> <dest:.vmx|.ovf|.ova>
+	[실습] VM 생성 - Windows XP.ova -- import --> VM 등록
+
+2. 스냅샷 관리
+
+	[실습] 스냅샷 생성하기
+	[실습] 스냅샷을 통해 이전 시점으로 복원하기
+	[실습] 스냅샷 삭제하기
+
+
+3. 클론 및 템플릿 관리
+
+	[실습] VM -- clone --> VM
+	[실습] VM -- clone --> 템플릿
+	[실습] VM -- 변환 --> 템플릿
+	[실습] 템플릿 -- 배포 --> VM
+	[실습] 템플릿 삭제
+
+4. 미니 프로젝트
+	[실습] (VM)		WEB(php)-DB(mariadb)
+	[실습] (VM)		LB(haproxy)-WEB1(PHP)/WEB2(php)-NFS(nfs)
+	[실습] (Docker) 	Wordpress + MySQL/MariaDB
+
+
+
+###################################################
+제 09장 VMware vMotion + DRS 
+###################################################
+
+VMware vMotion == VM Online Migration
+vMotion은 VMware 환경에서 가상 머신을 한 호스트에서 다른 호스트로 실시간으로 이동시키는 기술
+
+	[참고] vMotion vs DRS
+	* vMotion 	: 수동
+	* DRS		: 자동
+
+1. vMotion
+
+	[실습] 전제조건 - 라이센스, VMKernel 포트 그룹, 공유 스토리지
+	[실습] vMotion 실습
+
+2. DRS(Distributed Resource Scheduler)
+
+192.168.10.20 : vCLS-639d901b-74d8-44f1-ac59-04d373fe5a67
+192.168.10.30 : vCLS-7095af12-ffe9-414f-b659-7ec47dfdc845
+
+DPM = 전략과 메모리 사용량을 근거로 분배
+
+	[실습] DRS 기능 ON
+	[실습] DRS [자동화 수준](수동) 테스트
+	[실습] DRS [자동화 수준](완전히 자동화됨) 테스트
+		* VM 생성해서 VM 키기
+		* VM안에서 stress CMD 부하량 주기 => 부하량
+		
+###################################################
+제 09장 VMware Storage vMotion & Storage DRS
+###################################################
+
+	[참고] vMotion vs DRS
+	[참고] Storage vMotion vs Storage DRS
+	[참고] vMotion vs Storage vMotion  <--- 애네 알아 두기
+
+	vMotion : 실행 중인 VM을 다른 ESXi 호스트로 옮기는 기능
+	DRS : 호스트의 CPU·메모리 부하를 보고 VM을 어디로 옮길지 판단하는 기능
+	Storage vMotion : 실행 중인 VM의 파일을 다른 데이터스토어로 옮기는 기능
+	Storage DRS : 데이터스토어의 여유 공간과 I/O 부하를 보고 VM 파일을 어디로 옮길지 판단하는 기능
+	vMotion vs Storage vMotion : vMotion은 VM이 실행되는 호스트를, 
+								 Storage vMotion은 VM 파일이 저장되는 위치를 바꿉니다.
+
+	[실습] 새로운 datastore 생성
+		* iSCSI2-datastore
+		
+	[실습] Storage DRS 설정
+		* Datastore Cluster 구성
+		* Storage DRS 활성화
+
+###################################################
+제 10장 VMware HA & FT	(A-S | A-A)
+###################################################
+
+	[참고] HA vs FT
+	* vSphere HA(A-S) | 실습
+	* vSphere FT(A-A) | 설명
+
+백업 : 장애나 실수로 데이터가 손실됐을 때 복원할 수 있도록 데이터의 복사본을 보관하는 것
+HA(고가용성) : 서버나 장비에 장애가 발생하면 다른 장비가 서비스를 이어받도록 해 중단 시간을 줄이는 구성
+DR(재해복구) : 재해나 장애로 중단된 IT 시스템과 데이터를 복구하고 서비스를 재개하는 전략 및 체계
+RPO : 마지막 정상 백업 시점부터 장애 발생 시ㅓㅈㅁ까지의 간격
+RTO : 장애 발생 시점부터 서비스가 복구되어 재개될 때까지 걸리는 시간 
+	ex) RTO=2시간 -> 장애 후 2시간 이내에 시스템 복구 되어야 한다.
+
+
+1. vSphere HA
+
+	[실습] vSphere HA 기능 ON
+		* A-S
+		* Active 노드(esxi 호스트)를 종료
+
+2. vSphere FT 
+	
+	
+
+--------- FT Cluster --------  => VMware FT
+* AL4: Fault Tolerance(99.999%, 년간 5분)
+
+--------- HA Cluster --------  => VMware HA
+* AL3: Automation Fail Over(99.99%, 년간 53분)
+* AL2: User Inervention(99.95%, 년간 4시간 23분)
+
+--------- 일반 서버 ---------
+* AL1: Data Integrity(99.5%, 년간 43시간 48분)
+* AL0: 단독서버(99%, 년간 87시간 36분)
+
+
+
+###################################################
+제 11장 VMware 서버 통합 - Migration
+###################################################
+
+[실습] ESXi 호스트 VM --> HostOS VM으로 Migration(이관)
+[실습] HostOS VM --> ESXi 호스트 VM
+
+
+정리작업
+* Workstation 폴더 내용 정리
+
+###################################################
+제 12장 VMware 미니 프로젝트
+###################################################
+
+1일 
+ 
+VMware에서 제공하는 vSAN
+프로젝트 팀
+1조(5명) + 2대(서버를 스토리지로 사용하는 방식)
+2조(5명) + 2대(vSAN)
+3조(5명) + 2대
+4조(5명) + 2대
+
+5개의 PC -> Vcenter vm(전부) + Host * 여러 대 
+2대의 PC -> 스토리지로 사용
+
+네트워크 - 브릿지 방식으로 (VMnet0번 사용) > 10.1.202.0/24 (1개만 사용)
+										10.10.10.X
+										192.168.100.0/24
+vm 1개만 외부랑 연동 가능한 vm 처럼
+
+
+vsan
+
+esxi 호스트 여러 대 
+공간 정리 작업

@@ -1,0 +1,624 @@
+
+
+	하이브리드 클라우드 10회차 - python 정리
+
+	* [참고] PEP8 가이드 - 파이썬 스타일 가이드
+	
+###################################################
+제 01장. Python 설치
+###################################################
+
+1. Python 설치
+	(Linux) 설치되어 있음
+	(Win) 별도 설치 필요
+
+2. PyCharm 설치 - IDE 툴
+	* https://www.jetbrains.com/pycharm.
+	
+	$ cd ~/Download
+	$ mkdir ~/tools
+	$ tar xvzf pycharm-2026.3.0.2.tar.gz -C ~/tools
+	$ cd ~/tools
+	$ ln -s pycharm-2026.3.0.2/ pycharm/
+	$ alias pycharm.sh='$HOME/tools/pycharm/bin	/pycharm.sh' (~/.bashrc)
+	
+
+###################################################
+제 02장. Python 시작하기
+###################################################
+
+	* Hello World 출력하기
+	* 단축키
+		- 실행 : <Ctrl + Shift + F10>
+		- 들여쓰기/내어쓰기 : <Tab>, <shift + Tab>
+		- 이름 변경하기 : <Shift + F6>
+		- 주석처리 : <Ctrl + />
+	
+	* 주석처리 : 
+		- 한줄 주석: #
+		- 여러줄 주석 : """ ~ """ | ''' ~ '''
+	
+	* 변수
+		- 변수 이름 : 문자, 숫자, _(언더바)
+		- 변수의 종류 : 
+			* 지역 변수
+			* 전역 변수
+			
+	* 입력과 출력
+		(주의) input() 함수의 출력값은 항상 문자열이다.
+		- 입력 : input()
+		- 출력 : print()
+
+###################################################
+제 03장. 데이터 유형
+###################################################
+
+* 숫자형(Number Types): int 
+* 순서형(Sequence Types) : str, list tuple
+* 매핑형(Mapping types): dict
+* 집합형(Set Types): set
+
+1. 숫자형 자료 
+	사칙연산 : + - * / // %
+
+2. 순서형 자료
+	1) 문자열
+		문자열 특성
+			[v] 인덱싱(indexing) - []
+			[v] 슬라이싱(slicing) - [:]
+			[v] 연결연산자(+)
+			[v] 반복연산자(*)
+			[ ] 문자열의 요소를 직접 바꿀수 없다.(예: a[0] = 1)
+			[v] 문자열의 요소는 중복될 수 있다.(예: a = 'apple')
+			
+		문자열 관련 함수들
+			string.count(elemt) - elemt가 몇 번 나오는지 셈
+				* "banana".count("a") -> 3
+
+			string.find(elemt) - elemt가 처음 나오는 위치를 찾음 (없으면 -1)
+				* "banana".find("n") -> 2
+
+			string.index(elemt) - elemt가 처음 나오는 위치를 찾음 (없으면 오류)
+				* "banana".index("n") -> 2
+
+			string.split(elemt) - elemt를 기준으로 나눔
+				* "a,b".split(",") -> ["a", "b"]
+
+			"elemt".join(iterable) - iterable의 요소 사이에 elemt를 넣어 합침
+				* ",".join(["a", "b"]) -> "a,b"
+
+			string.upper() - 대문자로 바꿈
+				* "hello".upper() -> "HELLO"
+
+			string.lower() - 소문자로 바꿈
+				* "HELLO".lower() -> "hello"
+
+			string.strip() - 양쪽 공백을 제거함
+				* " hi ".strip() -> "hi"
+
+			string.rstrip() - 오른쪽 공백을 제거함
+				* " hi ".rstrip() -> " hi"
+
+			string.lstrip() - 왼쪽 공백을 제거함
+				* " hi ".lstrip() -> "hi"
+		
+			string.replace(OLD, NEW) - OLD를 NEW로 변경
+
+	2)리스트
+		리스트 특성 :
+			[v] 인덱싱(indexing) - []
+			[v] 슬라이싱(slicing) - [:]
+			[v] 연결연산자(+)
+			[v] 반복연산자(*)
+			[v] 문자열의 요소를 직접 바꿀수 없다.(예: a[0] = 1)
+			[v] 문자열의 요소는 중복될 수 있다.(예: a = ['a', 'a', 'a'])
+
+		리스트 관련 함수 : 
+			list.append(elemt) - elemt를 리스트 끝에 추가함
+				[1, 2, 3].append([4, 5]) => [1, 2, 3, [4, 5]]
+				[1, 2, 3] + [4, 5]       => [1, 2, 3, 4, 5]
+
+			list.insert(pos, elemt)
+			
+			list.sort(reverse=False, key=myFunc) - 리스트를 정렬함 (기본값: 오름차순)
+				nums = [3, 1, 2]
+				nums.sort() -> [1, 2, 3]
+				nums.sort(reverse=True) -> [3, 2, 1]			
+
+			list.reverse()
+			
+			list.index(elemt)
+			
+			list.remove(elemt)
+			
+			del list[idx1:idx2]
+			
+			list.pop(idx)
+			
+			list.count(elemt)
+			
+			
+	3) 튜플
+		튜플 특성:
+			[v] 인덱싱(indexing) - []
+			[v] 슬라이싱(slicing) - [:]
+			[v] 연결연산자(+)
+			[v] 반복연산자(*)
+			[ ] 문자열의 요소를 직접 바꿀수 없다.(예: tuple[0] = 'k') => list() => 편집 => tuple
+			[v] 문자열의 요소는 중복될 수 있다.(예: a = ('a', 'a', 'a'))
+
+		튜플 관련 함수:
+			tuple.count(elemt)
+			tuple.index(elemt)
+
+3. 매핑형 - dict
+	1) (매핑형) 딕셔너리(dict)
+		딕셔너리 특성:
+			[ ] 인덱싱(indexing) - []
+			[ ] 슬라이싱(slicing) - [:]
+			[ ] 연결연산자(+)
+			[ ] 반복연산자(*)
+			[ ] key 이용하여 value를 다룬다.
+			[v] 요소를 바꿀수 있다.(예: dict[key] = value)
+			[v] 요소는 중복 가능
+				* 키는 중복될 수 없다.
+				* 값은 중복이 가능하다.
+
+		딕셔너리 관련 함수:
+			dict.keys()
+			
+			dict.values()
+			
+			dict.items()
+			
+			dict.get(key)
+			
+			dict.update(dict)
+
+		[참고] 딕셔너리
+		(생성) dict = {}
+		(추가) dict[key] = value
+		(갱신) dict[key] = value
+		(변경) dict[key] = value
+		(삭제) del dict[key]
+		
+		
+---
+컴프리헨션 && 데코레이션 && 메소드 체이닝
+file:///C:\Users\soldesk\Desktop\클라우드10회차 자료 모음\노트패드\컴_데_메.txt
+---
+
+		
+4. 집합형 - set
+	1) (집합형) 집합(set)
+		set 특성:
+			[ ] 인덱싱(indexing)
+			[ ] 슬라이싱(slicing)
+			[ ] 연결연산자(+)
+			[ ] 반복연산자(*)
+			[v] 요소를 바꿀수 있다.(예: dict[key] = value)
+			[v] 요소는 중복 불가능
+
+		set 관련 함수:
+			set.add(elemt)
+			set.update(set2)
+			set.remove(elemt)
+			합집합 (S1|S2), 교집합 (S1&S2), 차집합 (S1-S2)
+
+
+
+
+
+###################################################
+제 04장. 참(True)/거짓(False)
+###################################################
+
+(True) 경우
+	bool("abc")
+	bool(123)
+	bool(["apple"])
+	
+	
+(False) 경우
+bool(False)
+bool(None)
+bool(0)
+bool("")
+bool(())
+bool([])
+bool({})
+
+
+
+
+
+###################################################
+제 05장. 데이터의 형식 변환
+###################################################
+
+int(x [,base])
+str(x)
+tuple(s)
+list(s)
+set(s)
+dict(d)
+
+
+###################################################
+제 06장. 기본 연산자
+###################################################
+
+● 산술 연산자 (Arithmetic Operators): +  -  *  /  //  %
+● 비교 연산자 (Comparison Operators): ==  !=  >  >=  <  <=
+● 할당 연산자 (Assignment Operators): =  +=  -=
+● 논리 연산자 (Logical Operators): and  or  not
+● 비트 연산자 (Bitwise Operators)
+● 구성원 연산자 (Membership Operators): in  not in
+● 식별 연산자 (Identity Operators): is  is not
+
+
+from decimal import Decimal
+
+# 문자열로 입력받아 10진수 정밀도를 그대로 유지
+money = Decimal(input("돈을 넣어 주세요: ").strip())
+
+if money == Decimal("300"):
+    print("커피를 줍니다.")
+
+###################################################
+제 07장. 제어 구문
+###################################################
+
+1. 조건문
+	1) if 구문
+		if 조건 : 
+			문장
+		elif 조건 :
+			문장
+		else 조건 :
+			문장
+	
+2. 반복문
+	* [참고] for vs while
+		for - 번수가 정해져 있을 때
+		whlie - 번수가 정해져 있지 않을 때
+		
+	1) for 구문
+		for i in [1, 2, 3, 4]:
+			print(i)
+	
+	2) while 구문
+		whlie 조건:
+			문장
+			
+		[참고] pass - 아무런 동작을 하지 않는다.
+		[참고] Ture & False
+	
+	
+	3) 반복문 제어
+        * continue
+        * break
+
+#---------------------------------------------
+[과제] (개인)커피 머신 알고리즘 연구 및 구현
+
+커피 자판기
+* 입력: money=1000원, 커피개수=2
+* 출력: 거스름돈=400원, 커피개수=2
+* 현재상태: 남은돈: 10000원, 남은커피개수=10
+* 기능:
+    - 
+    - 
+    - 
+
+프로그램:
+* 기능 구현(모듈화)
++
+* 성능(고도화)
+* 보안
++
+* 로그
++
+* 호환성
+#----------------------------------------------
+
+
+##########################################
+제08장. 함수
+##########################################
+
+1. 함수를 사용하는 이유
+    * 코드 재사용성
+    * 코드 보기 좋게 하기 위해
+
+2. 함수(ex: y = ax + b)
+    * 입력: x
+    * 출력: y
+    * 기능: ax + b
+
+3. 함수 종류    
+    * 내장 함수
+        range(), enumerate()
+        input(), print()
+        int(), str(), list(), tuple(), dict(), set()
+        len(), max(), min(), sum()
+        open(), close(), read(), write()
+        round(). math.ceil(), math.floor()
+        sort(reverse=True), sorted(), reverse()
+        join(), split()
+        
+    * 외장 함수
+    
+    
+    * 사용자 정의 함수
+
+4. 함수의 정의
+
+    1) 함수 정의
+        def myfun(a, b):
+            y = ax + b
+            
+            return y
+    
+    2) 함수 사용
+        return 없을 때:
+            myfun(a, b)
+        
+        return 있을 때:
+            ret = myfun(a, b)
+
+
+5. 지역변수 vs 전역변수
+
+    지역변수? 함수 내에서 사용되는 변수
+    전역변수? 프로그램 내에서 사용되는 변수
+
+    [참고] global 지시자
+
+
+##########################################
+제09장. 모듈(Modules)
+##########################################
+
+    모듈 == 파일(File)
+
+1) 모듈 선언(import)
+    import MYMOD            (import sys)
+    import MYMOD.SUBMOD     (import urllib.request)
+    import MYMOD as ALIAS   (import mymodule as my)
+    from MYMOD import FUNC  (from bs4 import BeautifulSoup)
+    from MYMOD import *
+
+2) 모듈 사용
+    선언) import MYMOD
+    사용) MOD.myfun()
+    
+    선언) from MOD import myfun
+    사용) myfun()
+    
+    선언) from MOD import *
+    사용) myfun()
+
+3) 모듈 종류
+
+    * 내장 모듈
+        - sys modules
+            sys.argv   : 인자처리 -> [참고] argparse 모듈
+            sys.exit() : 종료([참고] break vs return vs sys.exit())
+            sys.path   : 모듈 경로 지정([참고] PYTHONPATH 변수)
+        - os module
+            os.system(cmd): 쉘 명령 수행
+            os.path.exists(file): 파일이 존재하면 참
+            os.path.isfile(file): 파일이 존재하고, 일반 파일이면 참
+            os.path.isdir(file): 파일이 존재하고, 디렉토리 파일이면 참
+            os.remove(file): 파일 삭제
+            
+        - string/glob/re/time/random/tempfile module
+            time.sleep(시간): sleep time 지정
+            re.search(패턴, 대상): grep '패턴' 대상
+
+    * 외장 모듈(pip3) 
+        - 데이터 분석
+            * numpy
+            * pandas
+            * matplotlib
+        - AI
+            * tensorflow
+            * PyTorch
+            * transformers
+            * Scikit-learn
+        - 크롤링(WEB)
+            * requests
+            * BeautifulSoup
+            * selenium
+        - JSON + REST API
+            * json
+            * requests/BeautifulSoup
+            * flask/django
+        - GUI
+            * Tkinter/CustomTkinter
+            * PyQt6
+        - System Managenet:
+            * psutil
+            * Paramiko
+            * docker
+        - File Processing
+            * python-docx
+            * pypdf
+            * pillow
+        
+    * 사용자 정의 모듈
+
+
+##########################################
+제10장. 파일
+##########################################
+
+1. 파일 다루기
+
+    [참고] 쉘(bash) vs 파이썬(python)
+    # cat < file1
+    # cat > file1
+    
+    파이썬에 파일 다루기
+    ● 파일 생성 및 열기 - open()
+    ● 파일 쓰기 - open(), write(), close()
+    ● 파일 닫기 - close()
+    ● 파일 삭제 - os.remove()
+
+2. 파일 생성 및 쓰기
+
+    1) mode
+            파일 존재 X  파일 존재 0
+    -------------------------------------
+    x  :    생성         에러         
+    w  :    생성         내용 덮어쓰기 
+    a  :    생성         내용 이어쓰기
+
+    2) 예제
+    
+    file = 'file.txt'
+    mode = 'w'
+    data = 'hello\n'
+    
+    fd = open(file, mode)
+    fd.write(data)
+    fd.close()
+    
+    with open(file, mode) as fd:
+        fd.write(data)
+
+3. 파일 읽기
+    * read()        : 한꺼번에 읽어들이기
+    * readline()    : 한줄 읽어들이기
+    * readlines()   : 한줄씩 읽어서 list에 담기
+
+4. 파일 삭제
+    import os
+    os.remove(filename)
+
+
+##########################################
+제11장. 객체지향(OOP(Object Oriented Programming))
+##########################################
+
+1. 객체 지향
+
+    OOP(Object Oriented Programming)? class 사용(상속)
+    * java, python, c++, ...
+    
+    [참고] class vs object/instance
+
+2. class 선언과 사용
+
+    class:
+    * 속성(변수)
+    * 기능(메소드(함수))
+    
+    1) class 선언(mymod.py)
+    ----- mymod.py -----
+    x = 3
+    def myfun()
+      print('hello')
+
+    class MyClass:
+      var = 3
+      def myfun2(self):
+        print('world')
+    
+    2) class 사용(mytest.py)
+    ---- mytest.py -----
+    import mypod
+    
+    print(mymod.x)
+    mymod.myfun()
+    
+    c1 = mymod.MyClass()
+    print(c1.var)
+    c1.myfun2()
+
+3. 상속(Inheritance)
+    상속?
+    * 상속 기능을 왜 사용하는가?
+        - 소프트웨어 업데이트
+        - 기존 라이브러리를 변경 할 수 없는 경우
+
+    * ex) Person class, Student Class
+    class Person:
+      eyes = 2
+      def eat(self):
+        print('냠냠')
+    
+    class Student(Person):
+      eyes = 3
+      def eat(self):
+        print('냠냠냠냠')
+      def study():
+        print('열공')
+
+
+##########################################
+제12장. 패키지
+##########################################
+
+    패키지? '디렉토리 + 모듈 파일'의 묶음
+    
+test/
+  +-- game/
+       +-- graphic/
+              +-- __init__.py
+              +-- graphic.py (echo_graphic())
+       +-- sound/
+              +-- __init__.py
+              +-- sound.py (echo_sound())
+       +-- play/
+              +-- __init__.py
+              +-- play.py (echo_play())
+
+# export PYTHONPATH=$PYTHONPATH:test/
+# python
+>>> import game.graphic.graphic
+>>> game.graphic.graphic.echo_graphic()
+
+>>> from game.sound import sound
+>>> sound.echo_sound()
+
+>>> from game.play.play import echo_play
+>>> echo_play()
+
+
+
+##########################################
+제13장. 에러처리
+##########################################
+
+exception 처리(에외 처리)
+    try:
+      구문1
+    except Exception as e:
+      print(f'[ ERROR ]: {e}')
+      sys.exit(1)
+    else:
+      구문2
+    finally:
+      구문3
+
+
+##########################################
+제14장. 고급 주제
+##########################################
+
+* 멀티 쓰레드 & 멀티 프로세스
+* 데코레이션
+* 제너레이트
+* 메소드 체이닝
+    +
+* 로그
+* 디버깅 기법
+* 성능 테스트(성능 최적화)
+* 보안 테스트(보안 최적화)
+    +
+* 동기화 & 비동기화
+* 메모리 관리
+    +
+* '외장 모듈' 사용법

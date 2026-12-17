@@ -1,0 +1,170 @@
+
+	AWS Network & Security
+
+###################################################
+제 01장. AWS 인프라
+###################################################
+
+
+용어:
+* Cloud Computing?
+* Cloud Service 종류
+	- (서비스 방식) IaaS, PaaS, SaaS + Serverless
+	- ( 구현 방식 ) On-Premise, Private Cloud, Public Cloud, Hybrid Cloud, Multi-Cloud
+	
+1. AWS Cloud
+	
+	GCP, Azure 대비 강점 
+	
+2. AWS 인프라 
+
+	* 리전(region) > 가용영역(Available Zone) > 데이터 센터(DataCenter)
+	+
+	* LocalZone, Outposts
+
+	* AWS 제품
+		- 컴퓨팅 서비스		: EC2, Lambda
+		- 네트워킹 서비스		: 
+		- 스토리지 서비스		: EBS, S3, EFS/FSx 
+		- 데이터베이스 서비스	: RDS, DynamoDB
+		- 기타 				: .....
+		
+3. AWS Network 주요 서비스
+	
+	* VPC :
+		VPC, IGW, NAT, GateWay, Network Interface, SG & NACL
+		
+	* VPC peering, VPN, Transit GateWay
+	* AWS Firewall Manager : Shield, WAF, Network Firewall, SG & NACL
+	* 기타 : Route53, ELB, ...
+	
+	
+###################################################
+제 02장. VPC 기초
+###################################################
+
+1. VPC
+	* VPC
+		- Default VPC
+		- User-defined VPC
+	* Subnet
+		- Public Subnet
+		- Private Subnet
+		- [참고] Subnet <-> AZ(Available Zone)
+	* Routing Table
+		- [참고] Routing Table 읽혀지는 순서
+			(ㄱ) local
+			(ㄴ) 목적지 IP, 목적지 Net
+			(ㄷ) default
+	* Internet GateWay
+	* Elastic IP 
+	* NAT GateWay
+	
+
+###################################################
+제 03장. VPC 고급 - endpoint
+###################################################
+
+1. VPC(EC2) <-연결-> AWS 서비스(S3)
+
+	VPC Endpoint 종류
+	* endpoint	:	
+		- GateWay Endpoint	 : S3, DynamoDB
+		- Interface Endpoint : 나머지 AWS 서비스 
+	* endpoint service : NLB, GWLB
+		
+	
+2. VPC <-연결-> VPC
+	
+	Peering
+	
+3. AWS(VPC) <-연결-> 온프레미스(On-Premise)
+
+	VPN
+	AWS Direct Connect
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
