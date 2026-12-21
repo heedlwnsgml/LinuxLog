@@ -42,4 +42,39 @@
          1. 변수 설정 - 파일로 만들지 않고 잠깐 사용할 때 유용함
          2. aws configure  <- 여기서는 이 방식 사용해서 작업합니다.
          3. 직접 설정 :  $HOME/.aws/config | $HOME/.aws/credentials
-         
+
+5. 테라폼 코드 블록
+
+   1) 테라폼 코드 블록 종류 (체크 된 것들이 주로 사용)
+   * [ ] terraform
+   * [v] provider
+   * [v] resource
+   * [v] data
+   * [v] variable
+   * [v] output
+   * [v] module
+   * [ ] locals
+
+   2) 테라폼 명령   
+   # terraform init
+      - backend 설정
+      - module 다운로드
+      - provider 다운로드
+      - lock 파일 생성
+   # terraform plan
+   # terraform apply
+   # terraform destroy
+
+   3) 코드 블록 예
+   ------------------------------------------
+   <Block><Type><Name>{
+      <ID>=<Expression> #Argument
+   }
+   ------------------------------------------
+   resource "aws_instance" "example" {
+     ami           = "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+     instance_type = "t3.micro"
+   }
+   ------------------------------------------
+
+   
