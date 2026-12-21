@@ -20,5 +20,22 @@
 * 파일 재정의
 * 종속성 잠금 파일 : *.lck
 
+4. 테라폼 설치(linux/CentOS10)
 
+[참고] aws auocompletion && terraform autocompletion (~/.bashrc)
+   complete -C /usr/bin/terraform terraform
+   alias tf='terraform'
+   complete -C /usr/bin/terraform tf
+   complete -C '/usr/local/bin/aws_completer' aws
 
+   테라폼 설치
+      # sudo yum-config-manager \
+         --add-repo https://rpm.releases.hashicorp.com/RHEL/hashicorp.repo
+      # sudo yum -y install terraform
+      
+   aws CMD 설치
+      $ mkdir -p ~/tools && cd ~/tools
+      $ curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+      $ unzip awscliv2.zip
+      $ sudo ./aws/install
+      [참고] aws configure
