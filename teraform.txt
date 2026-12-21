@@ -39,3 +39,7 @@
       $ unzip awscliv2.zip
       $ sudo ./aws/install
       [참고] aws configure
+         1. 변수 설정 - 파일로 만들지 않고 잠깐 사용할 때 유용함
+         2. aws configure  <- 여기서는 이 방식 사용해서 작업합니다.
+         3. 직접 설정 :  $HOME/.aws/config | $HOME/.aws/credentials
+         
