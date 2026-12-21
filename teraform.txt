@@ -15,7 +15,10 @@
 - terraform destroy   : AWS 리소스 삭제
 
 3. 테라폼 디렉토리 및 파일
-
+* 테라폼 구성 파일: *.tf, *.tf.json
+* root module/sub module
+* 파일 재정의
+* 종속성 잠금 파일 : *.lck
 
 
 
