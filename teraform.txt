@@ -99,6 +99,8 @@
     * 로컬 변수(Local Variable)
 
 2. 입력 변수
+   용도 : 일반적인 변수 설정
+   
     1) 입력 변수 선언(ex: main.tf)
         varaible "security_group_name" {
           description = "My Security Group"
@@ -113,9 +115,17 @@
           vpc_security_group_ids = [aws_security_group.myPriSG.id]
           # vpc_security_group_ids = [aws_security_group.${var.security_group_name}.id]
         }
-
+   [참고] 필수 변수
+   - terrafrom apply -var "server_port"=80
+   - *.tfvars/*.tfvars.json
+   - export TF_VAR_server_port=80
+   
 3. 출력 변수
-    1) 출력 변수 선언
+   용도:
+   * 출력 변수를 CMD와 연개
+   * 다른 모듈에서 참조
+   
+    1) 출력 변수 선언(ex: main.tf -> output.tf)
       $ terraform state list
       $ terraform state show aws_instance.myEC2
 
@@ -125,11 +135,38 @@
       }
     2) 출력 변수 사용
       $ terraform output
-      $ terraform outpu -raw public_ip
-      $ curl $(terraform output -raw public_ip)
+      $ terraform output myEC2_public_ip
+      $ terraform outpu -raw myEC2_public_ip
+      $ curl $(terraform output -raw myEC2_public_ip)
+
+      [참고] sensitive = true
+###################################################
+제 04장. 데이터 소스
+###################################################
+
+   데이터 소스 = 참조하는 거라고 생각
+
+1. ELB + ASG
+   
+   ELB : Target Groupt + ELB
+   
+   ASG : Launch Template + Auto Scaling
+
+2. 데이터 소스(Data Source)
+   1) 데이터 소스 정의(ex: main.tf)
+
+   2) 데이터 소스 사용(ex: main.tf)
 
 
+      
+###################################################
+Reference - Function
+###################################################
+file(path)
 
+slice()
+
+length()
 
 
 
