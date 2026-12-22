@@ -29,7 +29,7 @@
    complete -C '/usr/local/bin/aws_completer' aws
 
    테라폼 설치
-      # sudo yum-config-manager \
+      # sudo yum config-manager \
          --add-repo https://rpm.releases.hashicorp.com/RHEL/hashicorp.repo
       # sudo yum -y install terraform
       
@@ -88,5 +88,55 @@
       # git add .
       # git commit -m 'message'
       # git push origin main
-      
+
+###################################################
+제 03장. 변수
+###################################################
+
+1. 변수 종류
+    * 입력 변수(Input Variable)
+    * 출력 변수(Output Variable)
+    * 로컬 변수(Local Variable)
+
+2. 입력 변수
+    1) 입력 변수 선언(ex: main.tf)
+        varaible "security_group_name" {
+          description = "My Security Group"
+          type = string
+          default = "mySG"
+        }   
+
+    2) 입력 변수 사용(ex: main.tf)
+        resource "aws_instance" "myinstance" {
+          ami = "ami-03a112ae6a20795ec"
+          instance_type = "t3.micro"
+          vpc_security_group_ids = [aws_security_group.myPriSG.id]
+          # vpc_security_group_ids = [aws_security_group.${var.security_group_name}.id]
+        }
+
+3. 출력 변수
+    1) 출력 변수 선언
+      $ terraform state list
+      $ terraform state show aws_instance.myEC2
+
+      output "public_ip"{
+         description = ""
+         value = aws_instance.myEC2.public_ip
+      }
+    2) 출력 변수 사용
+      $ terraform output
+      $ terraform outpu -raw public_ip
+      $ curl $(terraform output -raw public_ip)
+
+
+
+
+
+
+
+
+
+
+
+
    
