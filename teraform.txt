@@ -235,7 +235,100 @@ templatefile(file, vars)
    ./pre_script.sh
    테라폼 코드(tf apply -auto-approve)
    ./post_script.sh
+
+###################################################
+제 04장. 모듈(Modules)
+###################################################
+   모듈(Modules)? 디렉토리에 있는 테라폼 코드 모음
+
+1. 모듈
+   모듈 종류:
+   * 루트 모듈(Root Module)
+   * 서브 모듈(Child Module)
    
+   모듈 다운로드:
+   * (Public Modules ) registry.terraform.io
+   * (Private Moudels) github, bitbucket(유료), ...
+
+   사용자 정의 모듈(User-defined Modules)
+
+2. 모듈 정의 및 사용
+----------------------------------------------------
+$ tree .
+myproject
++-- main.tf
++-- variables.tf
++-- outputs.tf
++-- modules /
+   +-- net
+      +-- main.tf
+      +-- variables.tf
+      +-- outputs.tf
+   +-- ec2
+      +-- main.tf
+      +-- variables.tf
+      +-- outputs.tf
+----------------------------------------------------
+   1) 모듈 사용
+      * main.tf
+      module "myvpc" {
+       source   = "./moudles/net"
+       # version 있으면 정의해주는게 좋다. version = "x.x.x"
+
+       vpc_cidr = "10.0.0.0/16"
+       vpc_tag  = { 
+          Name = myvpc_tag
+        }
+      }
+      ----------------------------------------------
+   
+   2) 모듈 정의
+      ----------------------------------------------
+      * modules/net/main.tf
+      ----------------------------------------------
+      resource "aws_vpc" "main"{
+         cidr_block       = var.vpc_cidr 
+         instance_tenancy = var.instance.tenancy
+         tags             = var.vpc_tag
+      }
+
+      resource "aws_subnet" "myPubSN" {
+        vpc_id            = "xxxxxxx"
+        cidr_block        = "10.0.1.0/24"
+        tags              = { 
+           Name = "name"
+         }
+      }
+      ----------------------------------------------
+      * modules/net/variables.tf
+      ----------------------------------------------
+      variable "vpc_cidr"{
+         default = "10.0.0.0/16"
+      }
+
+      variable "instance.tenancy"{
+         default = "default"
+      }
+
+      variable "vpc_tag"{
+         default = {
+            Name = "main"
+            }
+      }
+      ----------------------------------------------
+      * modules/net/outputs.tf
+      ----------------------------------------------
+      output "vpc_id" {
+         value = aws_vpc.main.id
+      }
+
+      output "subnet_id"{
+         value = aws_subnet.myPubSN.id
+      }
+      ----------------------------------------------
+
+   
+
 ###################################################
 Reference - Function
 ###################################################
