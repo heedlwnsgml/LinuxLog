@@ -217,24 +217,6 @@
    
    ASG : Launch Template + Auto Scaling
 
-###################################################
-제 03장. Project 01
-###################################################
-
-https://github.com/heedlwnsgml/terraform/tree/main/minipro1
-
-1. VPC 생성
-2. IGW 생성 및 연결
-3. SubNet 생성 및 연결
-4. EC2 생성
-   * user_data(docker 설치)
-
-provisioners(local-exec)
-templatefile(file, vars)
-
-   ./pre_script.sh
-   테라폼 코드(tf apply -auto-approve)
-   ./post_script.sh
 
 ###################################################
 제 04장. 모듈(Modules)
@@ -343,7 +325,24 @@ length(): 요소의 개수
 
 
 
+###################################################
+제 03장. Project 01
+###################################################
 
+https://github.com/heedlwnsgml/terraform/tree/main/minipro1
+
+1. VPC 생성
+2. IGW 생성 및 연결
+3. SubNet 생성 및 연결
+4. EC2 생성
+   * user_data(docker 설치)
+
+provisioners(local-exec)
+templatefile(file, vars)
+
+   ./pre_script.sh
+   테라폼 코드(tf apply -auto-approve)
+   ./post_script.sh
 
 
 
