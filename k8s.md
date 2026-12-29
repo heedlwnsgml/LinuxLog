@@ -13,7 +13,7 @@
 * 마스터 노드는 컨트롤 플레인 컴포넌트라고 하는 일련의 구성 요소를 사용하여 위의 모든 작업을 수행한다.
 * 전체 관리 시스템을 구성하는 다양한 구성 요소 자체도 컨테이너 형태로 호스팅할 수 있다.
 
-### `kube-apiserver`[Kubernetes Control Plane 핵심 컴포넌트 정리](#kubernetes_control_plane_핵심_컴포넌트_정리)
+### `kube-apiserver`[Kubernetes Control Plane 핵심 컴포넌트 정리](#kubernetes-control-plane-핵심-컴포넌트-정리)
 * 클러스터 내의 모든 작업을 오케스트레이션하는 중앙 통신 허브 역할을 담당한다.
 * 외부 사용자가 관리 작업을 수행하고, 클러스터 상태를 모니터링·변경하는 다양한 컨트롤러와 워커 노드(`kubelet`)가 서버와 통신할 수 있도록 쿠버네티스 API를 노출한다.
 
