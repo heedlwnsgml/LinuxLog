@@ -1,3 +1,5 @@
+Replicas 부터 시작
+
 # Kubernetes 핵심 아키텍처 및 기초 정리
 
 <img width="1024" height="572" alt="Kubernetes Cluster Architecture" src="https://github.com/user-attachments/assets/27906bc9-1d76-4109-abc4-68b782f3ecc1" />
