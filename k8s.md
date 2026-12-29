@@ -13,7 +13,7 @@
 * 마스터 노드는 컨트롤 플레인 컴포넌트라고 하는 일련의 구성 요소를 사용하여 위의 모든 작업을 수행한다.
 * 전체 관리 시스템을 구성하는 다양한 구성 요소 자체도 컨테이너 형태로 호스팅할 수 있다.
 
-### `kube-apiserver`[kube-apiserver 상세설명](#kube-apiserver)
+### `kube-apiserver`[Kubernetes Control Plane 핵심 컴포넌트 정리](#kubernetes_control_plane_핵심_컴포넌트_정리)
 * 클러스터 내의 모든 작업을 오케스트레이션하는 중앙 통신 허브 역할을 담당한다.
 * 외부 사용자가 관리 작업을 수행하고, 클러스터 상태를 모니터링·변경하는 다양한 컨트롤러와 워커 노드(`kubelet`)가 서버와 통신할 수 있도록 쿠버네티스 API를 노출한다.
 
@@ -154,6 +154,10 @@ kubectl exec -n kube-system etcd-master -- etcdctl get "" --prefix --keys-only
 * **보안 및 백업**: 클라이언트 및 피어 통신 모두에 TLS 인증서(`--client-cert-auth`, `--peer-client-cert-auth`)를 적용해야 한다. etcd 데이터가 손실되거나 손상되면 클러스터 복구가 불가능하므로, 정기적인 외부 스냅샷 백업과 복구 절차 검증이 필수적이다.
 
 <hr style="height: 4px; border: none; background-color: #333;">
+
+
+
+
 
 <hr style="height: 4px; border: none; background-color: #333;">
 
