@@ -1,4 +1,5 @@
-<img width="548" height="307" alt="image" src="https://github.com/user-attachments/assets/ce20df28-13a6-4839-82e5-02859b9ea112" />
+
+<img width="1024" height="572" alt="image01" src="https://github.com/user-attachments/assets/27906bc9-1d76-4109-abc4-68b782f3ecc1" />
 
 master node 
    * k8s 클러스터를 관리하고, 여러 노드에 관한 정보를 저장하고, 어떤 컨테이너가 어디로 이동할지 계획하고,
