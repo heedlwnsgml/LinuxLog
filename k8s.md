@@ -13,7 +13,7 @@
 * 마스터 노드는 컨트롤 플레인 컴포넌트라고 하는 일련의 구성 요소를 사용하여 위의 모든 작업을 수행한다.
 * 전체 관리 시스템을 구성하는 다양한 구성 요소 자체도 컨테이너 형태로 호스팅할 수 있다.
 
-### `kube-apiserver`
+### `kube-apiserver`[kube-apiserver 상세설명](#kube-apiserver)
 * 클러스터 내의 모든 작업을 오케스트레이션하는 중앙 통신 허브 역할을 담당한다.
 * 외부 사용자가 관리 작업을 수행하고, 클러스터 상태를 모니터링·변경하는 다양한 컨트롤러와 워커 노드(`kubelet`)가 서버와 통신할 수 있도록 쿠버네티스 API를 노출한다.
 
@@ -155,4 +155,130 @@ kubectl exec -n kube-system etcd-master -- etcdctl get "" --prefix --keys-only
 
 <hr style="height: 4px; border: none; background-color: #333;">
 
+<hr style="height: 4px; border: none; background-color: #333;">
 
+# Kubernetes Control Plane 핵심 컴포넌트 정리
+
+`kube-apiserver`, `kube-controller-manager`, `kube-scheduler`의 역할, 동작 흐름, 주요 설정 옵션 및 확인 방법을 정리한 문서입니다.
+
+---
+
+## 1. kube-apiserver
+
+### 개요 및 역할
+* 쿠버네티스 컨트롤 플레인의 **중앙 API 엔드포인트**이자 핵심 관리 컴포넌트입니다.
+* `kubectl`, 컨트롤러, 스케줄러, `kubelet` 등 모든 클라이언트와 컴포넌트는 `kube-apiserver`를 통해 통신합니다.
+* 일반적인 구성에서 **`etcd`와 직접 통신하는 유일한 컴포넌트**입니다. (외부 도구로 `etcd`에 직접 접근하면 인가 및 어드미션 검증을 우회해 클러스터 상태가 불일치하거나 보안상 위험해질 수 있습니다.)
+* 요청에 대한 **인증(Authentication), 인가(Authorization), 유효성 검증(Validation), 어드미션 제어(Admission Control)**를 수행하고 클러스터 상태를 `etcd`에 저장합니다.
+
+### Pod 생성 처리 흐름
+1. 클라이언트(`kubectl` 또는 REST API)가 `kube-apiserver`에 Pod 생성을 요청합니다.
+2. `kube-apiserver`가 요청을 인증·검증한 뒤 노드가 할당되지 않은 상태의 Pod 오브젝트를 `etcd`에 생성합니다.
+3. `kube-scheduler`가 API 서버를 감시하다 노드가 없는 새 Pod를 감지하고, 적합한 노드를 선택해 `spec.nodeName`을 업데이트합니다.
+4. `kube-apiserver`가 할당된 노드 정보를 `etcd`에 반영합니다.
+5. 해당 노드의 `kubelet`이 API 서버를 통해 Pod 명세를 확인하고, 컨테이너 런타임에 요청해 Pod를 생성합니다.
+6. `kubelet`이 Pod 상태를 API 서버에 보고하고, `kube-apiserver`가 최종 상태를 `etcd`에 저장합니다.
+
+### 직접 API 호출 예시
+`kubectl`을 거치지 않고 HTTPS와 인증서/토큰을 사용해 직접 REST API를 호출할 수 있습니다.
+```bash
+curl -k -H "Content-Type: application/json" -X POST \
+  https://127.0.0.1:6443/api/v1/namespaces/default/pods \
+  -d @pod.json
+```
+* 대부분의 `kube-apiserver` 플래그는 컨트롤 플레인 통신 보안을 위한 SSL/TLS 인증서 파일(CA, 서버 인증서/키, 클라이언트 인증서 등)을 참조합니다.
+
+### 주요 플래그 요약
+
+| 플래그 | 용도 | 예시 |
+| :--- | :--- | :--- |
+| `--etcd-servers` | `etcd` 엔드포인트 지정 | `--etcd-servers=https://127.0.0.1:2379` |
+| `--client-ca-file` | 클라이언트 인증서 검증용 CA | `--client-ca-file=/var/lib/kubernetes/ca.pem` |
+| `--kubelet-certificate-authority` | `kubelet` TLS 검증용 CA | `--kubelet-certificate-authority=/var/lib/kubernetes/ca.pem` |
+| `--kubelet-client-certificate` / `--kubelet-client-key` | API 서버가 `kubelet`에 인증할 때 사용하는 인증서/키 | `--kubelet-client-certificate=/var/lib/kubernetes/kubernetes.pem` |
+| `--authorization-mode` | 인가 플러그인 설정 | `--authorization-mode=Node,RBAC` |
+| `--enable-admission-plugins` | 활성화할 어드미션 컨트롤러 목록 | `--enable-admission-plugins=NamespaceLifecycle,ResourceQuota,...` |
+| `--service-cluster-ip-range` | ClusterIP 서비스에 사용할 CIDR | `--service-cluster-ip-range=10.32.0.0/24` |
+
+> **참고**: `--apiserver-count`, `--enable-swagger-ui` 등 일부 플래그는 최신 쿠버네티스 버전에서 지원 중단(deprecated)될 수 있으므로 사용 중인 버전의 공식 문서를 확인해야 합니다.
+
+### 설치 및 실행 옵션 확인 방법
+* **수동 설치(Hard Way)**: 쿠버네티스 릴리스에서 바이너리를 내려받아 `systemd` 서비스로 구성합니다.
+  ```bash
+  wget https://storage.googleapis.com/kubernetes-release/release/vX.Y.Z/bin/linux/amd64/kube-apiserver
+  ```
+* **실행 중인 옵션 확인**:
+
+| 설치 방식 | 확인 경로 및 명령어 |
+| :--- | :--- |
+| `kubeadm` (Static Pod) | `/etc/kubernetes/manifests/kube-apiserver.yaml` (`kubectl get pods -n kube-system`으로 파드 확인) |
+| `systemd` 서비스 | `/etc/systemd/system/kube-apiserver.service` |
+| 공통 (실행 프로세스) | `ps aux \| grep kube-apiserver` |
+
+---
+
+## 2. kube-controller-manager
+
+### 개요 및 역할
+* 쿠버네티스의 **제어 루프(Control Loop)**를 구현하는 여러 컨트롤러를 단일 바이너리/프로세스로 묶어 실행하는 컴포넌트입니다.
+* 각 컨트롤러는 API 서버를 통해 리소스의 현재 상태를 지속적으로 감시(Watch)하고, 선언된 희망 상태(Desired State)와 다를 경우 복구 작업(Reconcile)을 수행합니다.
+
+### 주요 컨트롤러 예시
+* **Node Controller**: 노드의 상태를 모니터링하고 장애 시 워크로드를 유지합니다.
+  * 노드 상태를 주기적으로 확인하고, 하트비트가 끊기면 유예 기간 후 `NotReady`(도달 불가) 상태로 표시합니다.
+  * 이후 축출 제한 시간이 지나면 해당 노드의 Pod를 축출하고, 컨트롤러(ReplicaSet/Deployment)가 관리하는 Pod는 다른 노드에 재생성합니다.
+* **ReplicationController / ReplicaSet**: 지정된 수의 Pod 복제본이 항상 실행되도록 유지하며, 장애나 삭제 시 대체 Pod를 생성합니다.
+* **기타**: Deployment, PV Binder, Job, Namespace, ServiceAccount, StatefulSet 등 다수의 컨트롤러가 포함됩니다.
+
+### Node Controller 기본 시간 설정 플래그
+
+| 플래그 | 기본값 | 설명 |
+| :--- | :--- | :--- |
+| `--node-monitor-period` | `5s` | 노드 상태 확인 주기 |
+| `--node-monitor-grace-period` | `40s` | 응답 없는 노드를 도달 불가로 표시하기 전 유예 시간 |
+| `--pod-eviction-timeout` | `5m` | 도달 불가 노드의 Pod를 축출하기 전 대기 시간 |
+
+### 실행할 컨트롤러 제어 (`--controllers`)
+* 기본값은 `[*]`이며 기본 활성화 대상 컨트롤러를 모두 실행합니다.
+* 특정 컨트롤러를 활성화하려면 이름을 지정(예: `replicaset`)하고, 비활성화하려면 앞에 `-`를 붙입니다(예: `-replicaset`).
+* 기본 비활성화 컨트롤러: `bootstrapsigner`, `tokencleaner`
+
+### 설치 및 실행 옵션 확인 방법
+* **수동 설치**: 릴리스에서 `kube-controller-manager` 바이너리를 내려받아 `systemd` 서비스로 실행합니다.
+* **kubeadm (Static Pod)**: `/etc/kubernetes/manifests/kube-controller-manager.yaml`
+* **systemd 서비스**: `/etc/systemd/system/kube-controller-manager.service`
+* **실행 프로세스**: `ps aux | grep kube-controller-manager`
+
+---
+
+## 3. kube-scheduler
+
+### 개요 및 역할
+* 아직 노드가 할당되지 않은(Unscheduled) Pod를 실행할 **최적의 노드를 결정**하는 컴포넌트입니다.
+* 배치 결정과 바인딩(Binding) API 호출만 담당하며, 실제로 노드에 컨테이너를 생성하고 실행하는 것은 해당 노드의 `kubelet`입니다.
+
+### 스케줄러가 필요한 이유
+
+| 활용 사례 | 스케줄러의 역할 | 예시 |
+| :--- | :--- | :--- |
+| 리소스 용량 보장 | 노드의 가용 CPU/메모리 확인 | CPU 2를 요청하는 Pod는 가용 CPU가 1인 노드에 배치하지 않음 |
+| 전용 워크로드 배치 | 특정 라벨을 가진 노드에 워크로드 할당 | GPU 작업을 `gpu=true` 라벨이 붙은 노드에 배치 |
+| 제약 조건 및 정책 준수 | Taints/Tolerations, NodeSelector, Affinity 적용 | 민감한 Pod 분리 배치 또는 데이터 인접 노드에 배치 |
+
+### Pod 스케줄링 3단계 워크플로우
+1. **필터링 (Filtering / Predicate)**: Pod의 필수 조건(리소스 요청량, `nodeSelector`, `nodeAffinity`, `taints`/`tolerations`, 토폴로지 제약 등)을 충족하지 못하는 노드를 제외합니다.
+2. **점수 매기기 (Scoring / Prioritization)**: 필터링을 통과한 후보 노드들에 우선순위 함수를 적용해 점수를 산정합니다. (예: 배치 후 남는 여유 리소스, Pod 균등 분산, 소프트 Affinity, 데이터 지역성 등)
+   * *예시*: 10 CPU를 요청하는 Pod가 있을 때, 10 CPU를 제공할 수 없는 노드는 필터링으로 제외됩니다. 남은 후보 중 배치 후 여유 CPU가 6개 남는 노드가 2개 남는 노드보다 더 높은 점수를 받습니다.
+3. **바인딩 (Binding)**: 최종 점수가 가장 높은 노드를 선택해 API 서버에 바인딩을 요청합니다. 이후 해당 노드의 `kubelet`이 Pod를 생성합니다.
+
+### 스케줄링 확장 및 커스터마이징
+* 설정 파일(`--config=/etc/kubernetes/config/kube-scheduler.yaml`)을 통해 플러그인과 스케줄링 동작을 조정할 수 있습니다.
+* 별도의 커스텀 스케줄러를 실행하고, Pod 명세의 `spec.schedulerName` 필드로 지정해 사용할 수 있습니다.
+* 리소스 `requests`/`limits`, `taints`/`tolerations`, `nodeSelector`, `nodeAffinity`, `podAffinity`/`podAntiAffinity` 설정으로 배치를 세밀하게 제어할 수 있습니다.
+
+### 설치 및 실행 옵션 확인 방법
+* **수동 설치**: `kube-scheduler` 바이너리를 내려받아 `/usr/local/bin/`에 배치한 뒤 `systemd` 서비스로 실행합니다.
+* **kubeadm (Static Pod)**: `/etc/kubernetes/manifests/kube-scheduler.yaml`
+* **실행 프로세스**: `ps aux | grep kube-scheduler`
+
+<hr style="height: 4px; border: none; background-color: #333;">
